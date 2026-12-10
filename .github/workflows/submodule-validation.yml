@@ -1,0 +1,21 @@
+name: Submodule URL validation
+on:
+  push:
+    branches: [ci/submodule-instance-url-2953]
+jobs:
+  git:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+          cache: true
+      - run: go test ./internal/git -run TestInferSubmoduleURL -count=1 -v
+      - run: go test -race ./internal/git -count=1 -json > git-tests.jsonl
+      - run: go vet ./internal/git
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: git-tests
+          path: git-tests.jsonl
